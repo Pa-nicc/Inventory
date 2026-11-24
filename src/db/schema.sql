@@ -23,7 +23,8 @@ CREATE TABLE IF NOT EXISTS loans (
     borrowed_on      TEXT NOT NULL,
     due_date         TEXT NOT NULL,
     returned_on      TEXT,
-    return_condition TEXT
+    return_condition TEXT,
+    return_remarks   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS waitlist (
