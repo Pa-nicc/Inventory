@@ -17,6 +17,7 @@ from src.gui.dialogs import AddItemDialog, BorrowDialog, ReturnDialog
 from src.service.backup_service import create_backup, restore_backup
 from src.service.inventory_service import InventoryService
 from src.gui.user_dialog import UserDialog
+from src.service.report_service import export_history, export_inventory
 
 log = logging.getLogger("audit")
 
@@ -163,6 +164,8 @@ class MainWindow(QMainWindow):
             file_menu.addAction("Back up data...", self.on_backup)
             file_menu.addAction("Restore from backup...", self.on_restore)
             file_menu.addSeparator()
+            file_menu.addAction("Export inventory (CSV)...", self.on_export_inventory)
+            file_menu.addAction("Export borrowing history (CSV)...", self.on_export_history)
         file_menu.addAction("Log out", self.on_logout)
         file_menu.addAction("Exit", self.close)
 
@@ -490,3 +493,47 @@ class MainWindow(QMainWindow):
         log.info("LOGOUT user=%s", self.user["username"])
         self.logged_out = True
         self.close()
+
+    def _ask_export(self, title: str, labels: dict[str, str], prefix: str):
+        """Ask for the sort order and the file name. Returns (sort_key, path) or None."""
+        choice, ok = QInputDialog.getItem(self, title, "Sort by:", list(labels), 0, False)
+        if not ok:
+            return None
+        folder = self.base / "reports"
+        folder.mkdir(parents=True, exist_ok=True)
+        default = str(folder / f"{prefix}_{datetime.now():%Y%m%d_%H%M%S}.csv")
+        path, _ = QFileDialog.getSaveFileName(self, title, default, "CSV files (*.csv)")
+        if not path:
+            return None
+        return labels[choice], path
+
+    def on_export_inventory(self) -> None:
+        asked = self._ask_export("Export inventory", {
+            "A-Z by name": "name",
+            "By category": "category",
+            "By availability (fewest first)": "available"}, "inventory")
+        if asked is None:
+            return
+        sort_by, path = asked
+        try:
+            count = export_inventory(self.svc, path, sort_by)
+        except ValueError as e:
+            QMessageBox.warning(self, "Export failed", str(e))
+            return
+        QMessageBox.information(self, "Export", f"{count} item(s) saved to:\n{path}")
+
+    def on_export_history(self) -> None:
+        asked = self._ask_export("Export borrowing history", {
+            "By loan number": "loan_id",
+            "By borrowed date": "borrowed_on",
+            "By due date": "due_date",
+            "By borrower name": "borrower"}, "history")
+        if asked is None:
+            return
+        sort_by, path = asked
+        try:
+            count = export_history(self.svc, self.db, path, sort_by)
+        except ValueError as e:
+            QMessageBox.warning(self, "Export failed", str(e))
+            return
+        QMessageBox.information(self, "Export", f"{count} loan(s) saved to:\n{path}")

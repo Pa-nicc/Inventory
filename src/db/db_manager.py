@@ -238,3 +238,7 @@ class DBManager:
         return self.conn.execute(
             "SELECT * FROM loans WHERE returned_on IS NOT NULL "
             "ORDER BY returned_on DESC, loan_id DESC").fetchall()
+
+    def get_all_loans(self) -> list[sqlite3.Row]:
+        """Every loan, active and returned, oldest first."""
+        return self.conn.execute("SELECT * FROM loans ORDER BY loan_id").fetchall()
