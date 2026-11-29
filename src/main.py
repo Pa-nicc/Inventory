@@ -8,11 +8,14 @@ from src.bootstrap import bootstrap_app
 from src.db.db_manager import get_data_dir
 from src.gui.login_dialog import LoginDialog
 from src.gui.main_window import MainWindow
+from src.gui.theme import STYLE
 
 
 def main() -> int:
     app = QApplication(sys.argv)
-
+    app.setStyle("Fusion")
+    app.setStyleSheet(STYLE)  
+     
     lock = QLockFile(str(get_data_dir() / "app.lock"))        # single-instance lock
     if not lock.tryLock(100):
         QMessageBox.warning(None, "Already running",

@@ -45,6 +45,8 @@ class MainWindow(QMainWindow):
         self._build_menu()
         self.refresh_all()
         
+        self.tabs.currentChanged.connect(
+            lambda i: self.statusBar().setVisible(i == 0))
         QTimer.singleShot(300, self.launch_alert)
 
     # ------------------------------------------------------------ building
