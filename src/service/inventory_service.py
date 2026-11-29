@@ -208,10 +208,10 @@ class InventoryService:
 
     # ---------- return and undo ----------
 
-    def return_item(self, loan_id: int, condition: str) -> dict[str, Any]:
+    def return_item(self, loan_id: int, condition: str, remarks: str = "") -> dict[str, Any]:
         """Return a loan (Good / Damaged / Lost), promote the next person on the
-        waitlist, and push a record on the undo stack. Returns that record."""
-        info = self.db.process_return(loan_id, condition)
+                waitlist, and push a record on the undo stack. Returns that record ."""
+        info = self.db.process_return(loan_id, condition, remarks)
         item_id = info["item_id"]
         self._refresh(item_id)
         self._untrack_loan(loan_id)

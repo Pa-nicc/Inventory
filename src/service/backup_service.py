@@ -65,6 +65,7 @@ def restore_backup(db: DBManager, base_dir: str | Path, zip_path: str | Path) ->
             finally:
                 src.close()
         db.conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))   # older backups
+        db.migrate()
         for folder in FOLDERS:
             d = base / folder
             d.mkdir(parents=True, exist_ok=True)

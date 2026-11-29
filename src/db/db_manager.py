@@ -26,6 +26,7 @@ class DBManager:
         self.conn.row_factory = sqlite3.Row          # rows act like dicts
         self.conn.execute("PRAGMA foreign_keys = ON")
         self.conn.executescript(SCHEMA_PATH.read_text(encoding="utf-8"))
+        self.migrate()
 
     def close(self) -> None:
         self.conn.close()
@@ -101,13 +102,16 @@ class DBManager:
         cur = self.conn.execute("SELECT * FROM loans WHERE loan_id = ?", (loan_id,))
         return cur.fetchone()
 
-    def process_return(self, loan_id: int, condition: str,
+    def process_return(self, loan_id: int, condition: str, remarks: str = "",
                        promote_days: int = 7) -> dict[str, Any]:
         """Return a loan, restore stock, and promote the first person waiting.
         Everything happens in ONE transaction. Returns a record that
         undo_return() can use to reverse it exactly."""
         if condition not in ("Good", "Damaged", "Lost"):
             raise ValueError("condition must be Good, Damaged or Lost")
+        remarks = remarks.strip()
+        if len(remarks) > 500:
+            raise ValueError("remarks must be 500 characters or fewer")
         loan = self.get_loan(loan_id)
         if loan is None:
             raise ValueError("loan does not exist")
@@ -120,8 +124,9 @@ class DBManager:
         promoted_wait = None
         with self.conn:
             self.conn.execute(
-                "UPDATE loans SET returned_on = ?, return_condition = ? WHERE loan_id = ?",
-                (today.isoformat(), condition, loan_id))
+                "UPDATE loans SET returned_on = ?, return_condition = ?, return_remarks = ? "
+                "WHERE loan_id = ?",
+                (today.isoformat(), condition, remarks or None, loan_id))
             if condition == "Lost":
                 self.conn.execute(
                     "UPDATE items SET quantity = quantity - 1 WHERE item_id = ?", (item_id,))
@@ -170,8 +175,8 @@ class DBManager:
                 self.conn.execute(
                     "UPDATE items SET available = available - 1 WHERE item_id = ?", (item_id,))
             self.conn.execute(
-                "UPDATE loans SET returned_on = NULL, return_condition = NULL WHERE loan_id = ?",
-                (info["loan_id"],))
+                "UPDATE loans SET returned_on = NULL, return_condition = NULL, "
+                "return_remarks = NULL WHERE loan_id = ?", (info["loan_id"],))
 
     # ---------- waitlist ----------
 
@@ -220,3 +225,16 @@ class DBManager:
             cur = self.conn.execute(
                 "UPDATE items SET image_file = ? WHERE item_id = ?", (filename, item_id))
         return cur.rowcount > 0
+
+    def migrate(self) -> None:
+        """Add columns that older databases don't have yet."""
+        cols = [r["name"] for r in self.conn.execute("PRAGMA table_info(loans)")]
+        if "return_remarks" not in cols:
+            with self.conn:
+                self.conn.execute("ALTER TABLE loans ADD COLUMN return_remarks TEXT")
+
+    def get_returned_loans(self) -> list[sqlite3.Row]:
+        """Finished loans, newest return first."""
+        return self.conn.execute(
+            "SELECT * FROM loans WHERE returned_on IS NOT NULL "
+            "ORDER BY returned_on DESC, loan_id DESC").fetchall()

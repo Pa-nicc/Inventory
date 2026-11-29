@@ -7,7 +7,7 @@ from PySide6.QtGui import QPixmap
 from PySide6.QtWidgets import (QComboBox, QDateEdit, QDialog, QDialogButtonBox,
                                QFileDialog, QFormLayout, QHBoxLayout, QLabel,
                                QLineEdit, QMessageBox, QPushButton, QSpinBox,
-                               QVBoxLayout)
+                               QVBoxLayout, QPlainTextEdit)
 
 from src.service.inventory_service import InventoryService
 
@@ -177,3 +177,34 @@ class BorrowDialog(QDialog):
             "due_date": self.due.date().toString("yyyy-MM-dd"),
         }
         super().accept()
+
+class ReturnDialog(QDialog):
+    """Pick the condition of a returned item. Admins can also add a remark."""
+
+    def __init__(self, show_remarks: bool, parent=None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle("Return item")
+        self.setMinimumWidth(380)
+        self.condition_box = QComboBox()
+        self.condition_box.addItems(["Good", "Damaged", "Lost"])
+        self.remarks_box = QPlainTextEdit()
+        self.remarks_box.setPlaceholderText("Remarks (optional, max 500 characters)")
+        self.remarks_box.setFixedHeight(90)
+
+        form = QFormLayout()
+        form.addRow("Condition *", self.condition_box)
+        if show_remarks:
+            form.addRow("Remarks", self.remarks_box)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(buttons)
+
+    def condition(self) -> str:
+        return self.condition_box.currentText()
+
+    def remarks(self) -> str:
+        return self.remarks_box.toPlainText().strip()

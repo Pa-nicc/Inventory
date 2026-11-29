@@ -13,9 +13,10 @@ from PySide6.QtWidgets import (QAbstractItemView, QComboBox, QCompleter, QDialog
                                QTableWidgetItem, QVBoxLayout, QWidget)
 
 from src.dsa.merge_sort import merge_sort
-from src.gui.dialogs import AddItemDialog, BorrowDialog
+from src.gui.dialogs import AddItemDialog, BorrowDialog, ReturnDialog
 from src.service.backup_service import create_backup, restore_backup
 from src.service.inventory_service import InventoryService
+from src.gui.user_dialog import UserDialog
 
 log = logging.getLogger("audit")
 
@@ -28,6 +29,7 @@ class MainWindow(QMainWindow):
         self.db, self.svc, self.auth = db, svc, auth
         self.images, self.base, self.user = images, base, user
         self.is_admin = user["role"] == "Admin"
+        self.logged_out = False
         self.setWindowTitle(f"Engineering Equipment Inventory - "
                             f"{user['full_name']} ({user['role']})")
         self.resize(1150, 700)
@@ -37,9 +39,12 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self._build_loans_tab(),
                          "Active loans" if self.is_admin else "My loans")
         self.tabs.addTab(self._build_overdue_tab(), "Overdue")
+        if self.is_admin:
+            self.tabs.addTab(self._build_history_tab(), "History")
         self.setCentralWidget(self.tabs)
         self._build_menu()
         self.refresh_all()
+        
         QTimer.singleShot(300, self.launch_alert)
 
     # ------------------------------------------------------------ building
@@ -141,9 +146,18 @@ class MainWindow(QMainWindow):
         layout.addWidget(btn)
         return page
 
+    def on_add_user(self) -> None:
+        dlg = UserDialog(self.auth, allow_admin=True, parent=self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            log.info("ADD USER username=%s user=%s",
+                     dlg.created_username, self.user["username"])
+            QMessageBox.information(self, "Add user",
+                                    f"Account '{dlg.created_username}' created.")
+
     def _build_menu(self) -> None:
         file_menu = self.menuBar().addMenu("&File")
         if self.is_admin:
+            file_menu.addAction("Add user...", self.on_add_user)
             file_menu.addAction("Back up data...", self.on_backup)
             file_menu.addAction("Restore from backup...", self.on_restore)
             file_menu.addSeparator()
@@ -168,6 +182,7 @@ class MainWindow(QMainWindow):
         self.apply_filters(select=keep)
         self.refresh_loans()
         self.refresh_overdue()
+        self.refresh_history()
 
     def refresh_categories(self) -> None:
         current = self.category.currentText()
@@ -348,11 +363,10 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "Return", "Select a loan in the table first.")
             return
         loan_id = int(self.loans_table.item(row, 0).text())
-        condition, ok = QInputDialog.getItem(
-            self, "Return item", "Condition of the returned item:",
-            ["Good", "Damaged", "Lost"], 0, False)
-        if not ok:
+        dlg = ReturnDialog(self.is_admin, self)
+        if dlg.exec() != QDialog.DialogCode.Accepted:
             return
+        condition, remarks = dlg.condition(), dlg.remarks()
         if condition == "Lost":
             sure = QMessageBox.question(
                 self, "Confirm",
@@ -360,7 +374,7 @@ class MainWindow(QMainWindow):
             if sure != QMessageBox.StandardButton.Yes:
                 return
         try:
-            info = self.svc.return_item(loan_id, condition)
+            info = self.svc.return_item(loan_id, condition, remarks)
         except ValueError as e:
             QMessageBox.warning(self, "Cannot return", str(e))
             return
@@ -448,3 +462,20 @@ class MainWindow(QMainWindow):
         log.info("RESTORE file=%s user=%s", path, self.user["username"])
         self.refresh_all(keep=-1)
         QMessageBox.information(self, "Restore", "Backup restored.")
+
+    def _build_history_tab(self) -> QWidget:
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        self.history_table = self._make_table(
+            ["Loan #", "Item", "Borrower", "Returned", "Condition", "Remarks"], 5)
+        layout.addWidget(self.history_table)
+        return page
+
+    def refresh_history(self) -> None:
+        if not self.is_admin:
+            return
+        rows = [([l["loan_id"], self._item_name(l["item_id"]),
+                  f"{l['borrower_name']} ({l['borrower_id']})", l["returned_on"],
+                  l["return_condition"], l["return_remarks"] or ""], False)
+                for l in self.db.get_returned_loans()]
+        self._fill(self.history_table, rows)
