@@ -25,11 +25,11 @@ def seed_if_empty(db: DBManager, svc: InventoryService, auth: AuthService) -> No
 
 def bootstrap_app():
     """Returns (db, svc, auth, images, base_dir)."""
-    base = get_data_dir()                       # %LOCALAPPDATA%
-    setup_logging()
-    db = DBManager()
-    images = ImageService(base)
+    base = get_data_dir()                       # %LOCALAPPDATA%\EngInventory
+    setup_logging()                             # src/app_logging.py
+    db = DBManager()                            # opens inventory.db
+    images = ImageService(base)                 # services
     svc = InventoryService(db, images)
     auth = AuthService(db)
-    seed_if_empty(db, svc, auth)
+    seed_if_empty(db, svc, auth)                #samples
     return db, svc, auth, images, base

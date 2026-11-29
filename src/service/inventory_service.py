@@ -36,7 +36,7 @@ class InventoryService:
         self.undo_stack = Stack()           # return records, newest on top
         self.load()
 
-    def load(self) -> None:
+    def load(self) -> None:     #loads items from db
         """Rebuild every structure from SQLite."""
         for row in self.db.get_all_items():
             self._index(dict(row))
@@ -47,6 +47,7 @@ class InventoryService:
 
     # ---------- internal helpers ----------
 
+    # use DSAs
     def _index(self, item: dict[str, Any]) -> None:
         """Put one item into every item structure."""
         self.by_id.insert(item["item_id"], item)
