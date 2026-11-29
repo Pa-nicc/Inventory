@@ -161,6 +161,7 @@ class MainWindow(QMainWindow):
             file_menu.addAction("Back up data...", self.on_backup)
             file_menu.addAction("Restore from backup...", self.on_restore)
             file_menu.addSeparator()
+        file_menu.addAction("Log out", self.on_logout)
         file_menu.addAction("Exit", self.close)
 
         toolbar = self.addToolBar("Main")
@@ -479,3 +480,11 @@ class MainWindow(QMainWindow):
                   l["return_condition"], l["return_remarks"] or ""], False)
                 for l in self.db.get_returned_loans()]
         self._fill(self.history_table, rows)
+
+    def on_logout(self) -> None:
+        sure = QMessageBox.question(self, "Log out", "Log out and return to the login screen?")
+        if sure != QMessageBox.StandardButton.Yes:
+            return
+        log.info("LOGOUT user=%s", self.user["username"])
+        self.logged_out = True
+        self.close()

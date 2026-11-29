@@ -20,16 +20,18 @@ def main() -> int:
         return 0
 
     db, svc, auth, images, base = bootstrap_app()
-    login = LoginDialog(auth)
-    if login.exec() != QDialog.DialogCode.Accepted:
-        db.close()
-        lock.unlock()
-        return 0
-
-    svc.current_user = login.user["username"]
-    window = MainWindow(db, svc, auth, images, base, login.user)
-    window.show()
-    code = app.exec()
+    code = 0
+    while True:
+        login = LoginDialog(auth)
+        if login.exec() != QDialog.DialogCode.Accepted:
+            break
+        svc.current_user = login.user["username"]
+        window = MainWindow(db, svc, auth, images, base, login.user)
+        window.show()
+        code = app.exec()
+        svc = window.svc                  # restore may have replaced the service
+        if not window.logged_out:
+            break                         # closed with X or Exit, so quit the app
     db.close()
     lock.unlock()
     return code
