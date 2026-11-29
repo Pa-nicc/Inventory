@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 .venv/
 dist/
-build/
+build/work/
+installer/
 *.db
 *.log
