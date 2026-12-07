@@ -242,3 +242,11 @@ class DBManager:
     def get_all_loans(self) -> list[sqlite3.Row]:
         """Every loan, active and returned, oldest first."""
         return self.conn.execute("SELECT * FROM loans ORDER BY loan_id").fetchall()
+
+    def set_password(self, username: str, password_hash: str, salt: str) -> bool:
+        """Replace one user's hash and salt. Returns True if the user exists."""
+        with self.conn:
+            cur = self.conn.execute(
+                "UPDATE users SET password_hash = ?, salt = ? WHERE username = ?",
+                (password_hash, salt, username))
+        return cur.rowcount > 0

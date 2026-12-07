@@ -3,7 +3,7 @@ from PySide6.QtWidgets import (QDialog, QFormLayout, QLabel, QLineEdit,
                                QPushButton, QVBoxLayout, QHBoxLayout)
 
 from src.service.auth_service import AuthService
-
+from src.gui.user_dialog import ChangePasswordDialog
 
 class LoginDialog(QDialog):
     def __init__(self, auth: AuthService) -> None:
@@ -33,11 +33,14 @@ class LoginDialog(QDialog):
         buttons.addWidget(cancel)
         buttons.addWidget(login)
 
+        change = QPushButton("Change password")
+        change.clicked.connect(self.on_change_password)
+        buttons.insertWidget(0, change)       # puts it at the left of the button row
+
         layout = QVBoxLayout(self)
         layout.addLayout(form)
         layout.addWidget(self.error)
         layout.addLayout(buttons)
-        layout.addWidget(hint)
 
     def accept(self) -> None:
         try:
@@ -47,3 +50,9 @@ class LoginDialog(QDialog):
             self.password.clear()
             return
         super().accept()
+
+    def on_change_password(self) -> None:
+        dlg = ChangePasswordDialog(self.auth, self.username.text(), self)
+        if dlg.exec() == QDialog.DialogCode.Accepted:
+            self.password.clear()
+            self.error.setText("Password changed. Please log in.")

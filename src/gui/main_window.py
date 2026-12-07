@@ -16,7 +16,7 @@ from src.dsa.merge_sort import merge_sort
 from src.gui.dialogs import AddItemDialog, BorrowDialog, ReturnDialog
 from src.service.backup_service import create_backup, restore_backup
 from src.service.inventory_service import InventoryService
-from src.gui.user_dialog import UserDialog
+from src.gui.user_dialog import UserDialog, ChangePasswordDialog
 from src.service.report_service import export_history, export_inventory
 
 log = logging.getLogger("audit")
@@ -166,6 +166,8 @@ class MainWindow(QMainWindow):
             file_menu.addSeparator()
             file_menu.addAction("Export inventory (CSV)...", self.on_export_inventory)
             file_menu.addAction("Export borrowing history (CSV)...", self.on_export_history)
+        file_menu.addAction("Change my password...", lambda: ChangePasswordDialog(
+            self.auth, self.user["username"], self).exec())
         file_menu.addAction("Log out", self.on_logout)
         file_menu.addAction("Exit", self.close)
 

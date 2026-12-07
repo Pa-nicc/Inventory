@@ -50,3 +50,46 @@ class UserDialog(QDialog):
             return
         self.created_username = self.username.text().strip()
         super().accept()
+
+
+class ChangePasswordDialog(QDialog):
+    """Username, current password, new password (twice)."""
+
+    def __init__(self, auth: AuthService, username: str = "", parent=None) -> None:
+        super().__init__(parent)
+        self.auth = auth
+        self.setWindowTitle("Change password")
+        self.setMinimumWidth(360)
+
+        self.username = QLineEdit(username)
+        self.current = QLineEdit()
+        self.new = QLineEdit()
+        self.confirm = QLineEdit()
+        for box in (self.current, self.new, self.confirm):
+            box.setEchoMode(QLineEdit.EchoMode.Password)
+
+        form = QFormLayout()
+        form.addRow("Username / ID *", self.username)
+        form.addRow("Current password *", self.current)
+        form.addRow("New password * (min 6)", self.new)
+        form.addRow("Confirm new password *", self.confirm)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save |
+                                   QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        layout = QVBoxLayout(self)
+        layout.addLayout(form)
+        layout.addWidget(buttons)
+
+    def accept(self) -> None:
+        if self.new.text() != self.confirm.text():
+            QMessageBox.warning(self, "Change password", "The new passwords do not match.")
+            return
+        try:
+            self.auth.change_password(self.username.text(), self.current.text(),
+                                      self.new.text())
+        except ValueError as e:
+            QMessageBox.warning(self, "Change password", str(e))
+            return
+        QMessageBox.information(self, "Change password", "Password changed.")
+        super().accept()
