@@ -18,10 +18,6 @@ class LoginDialog(QDialog):
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.error = QLabel("")
         self.error.setStyleSheet("color: #c0392b;")
-        hint = QLabel("Sample accounts (first run): admin / admin123, "
-                      "2024-001 / student123, fac-001 / faculty123")
-        hint.setWordWrap(True)
-        hint.setStyleSheet("color: gray;")
 
         form = QFormLayout()
         form.addRow("Username / ID:", self.username)
