@@ -1,4 +1,5 @@
 # Trie - prefix tree (used for search-box autocomplete)
+"""Time : O(L)"""
 from typing import Any
 
 

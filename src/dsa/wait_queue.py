@@ -1,4 +1,5 @@
 ## WaitQueue - queue built on linked nodes
+"""Time : O(1)"""
 from typing import Any
 
 class _Node:
@@ -8,7 +9,7 @@ class _Node:
 
 
 class WaitQueue:
-    ## Queue using a linked list with root and tail pointers
+    """Queue using a linked list with root and tail pointers"""
 
     def __init__(self) -> None:
         self._root: _Node | None = None   # front of the line
@@ -16,7 +17,7 @@ class WaitQueue:
         self._size = 0
 
     def enqueue(self, value: Any) -> None:
-        ## Add item at the back of queue
+        """Add item at the back of queue"""
         node = _Node(value)
         if self._tail is None:            # queue was empty
             self._root = node
@@ -26,7 +27,7 @@ class WaitQueue:
         self._size += 1
 
     def dequeue(self) -> Any:
-        ## Remove and return the front item from queue
+        """Remove and return the front item from queue"""
         if self._root is None:
             raise IndexError("dequeue from empty queue")
         node = self._root
@@ -37,15 +38,15 @@ class WaitQueue:
         return node.value
 
     def front(self) -> Any:
-        ## Return the front item without removing it 
+        """Return the front item without removing it""" 
         if self._root is None:
             raise IndexError("front queue empty")
         return self._root.value
 
     def is_empty(self) -> bool:
-        ## Check if queue empty
+        """Check if queue empty"""
         return self._root is None
 
     def __len__(self) -> int:
-        ## Return queue size or length
+        """Return queue size or length"""
         return self._size

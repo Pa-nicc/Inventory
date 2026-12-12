@@ -1,4 +1,5 @@
 # Merge sort - stable, returns a new sorted list
+"""Time : O(nlogn)"""
 from typing import Any, Callable, Sequence
 
 def merge_sort(items: Sequence[Any], key: Callable[[Any], Any] = lambda x: x) -> list[Any]:

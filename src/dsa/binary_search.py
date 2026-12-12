@@ -1,4 +1,5 @@
 # Binary search on a SORTED list
+"""Time : O(logn )"""
 from typing import Any, Sequence
 
 

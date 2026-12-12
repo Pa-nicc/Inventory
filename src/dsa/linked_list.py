@@ -1,4 +1,5 @@
 # LinkedList - singly linked list (used for active loans)
+"""Time : O(1)"""
 from typing import Any, Iterator
 
 

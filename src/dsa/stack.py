@@ -1,4 +1,5 @@
 ## Stack - (used for undo of the last return)
+"""Time : O(1)"""
 from typing import Any
 
 
@@ -7,11 +8,10 @@ class Stack:
         self._items: list[Any] = []
 
     def push(self, value: Any) -> None:
-        ## Put value on top. O(1)
         self._items.append(value)
 
     def pop(self) -> Any:
-        ## Remove and return the top value. O(1).
+        """Remove and return the top value."""
         if not self._items:
             raise IndexError("empty stack - pop")
 
@@ -21,15 +21,15 @@ class Stack:
         return top_item 
 
     def peek(self) -> Any:
-        ## Return the top value without removing it. O(1).
+        """Return the top value without removing it."""
         if not self._items:
             raise IndexError("empty stack - peek")
         return self._items[-1]
 
     def is_empty(self) -> bool:
-        ## Returns True if list is empty, False if not
+        """Returns True if list is empty, False if not"""
         return len(self._items) == 0
 
     def __len__(self) -> int:
-        ## Returns length of the list
+        """Returns length of the list"""
         return len(self._items)

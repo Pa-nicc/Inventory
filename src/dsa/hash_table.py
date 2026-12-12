@@ -1,4 +1,5 @@
 # HashTable - separate chaining, resizes at load factor 0.75
+"""Time : O(1) average case, O(n) worse case"""
 from typing import Any, Iterator
 
 _MAX_LOAD = 0.75
