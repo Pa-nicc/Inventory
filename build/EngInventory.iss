@@ -1,10 +1,11 @@
 [Setup]
+AppId={{358012EC-2C32-4CCC-839A-8C6D635BDAB5}
 AppName=Engineering Equipment Inventory
-AppVersion=1.0.0
+AppVersion=1.0.1
 DefaultDirName={autopf}\EngInventory
 DefaultGroupName=EngInventory
 OutputDir=..\installer
-OutputBaseFilename=EngInventory_Setup_1.0.0
+OutputBaseFilename=EngInventory_Setup_1.0.1
 Compression=lzma
 SolidCompression=yes
 PrivilegesRequired=admin
