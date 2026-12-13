@@ -22,7 +22,7 @@ class LinkedList:
         self._size += 1
 
     def remove(self, value: Any) -> bool:
-        ## Remove the first node equal to value. Returns True if removed
+        """emove the first node equal to value. Returns True if removed"""
         prev_node = None
         current_node = self.root
         while current_node is not None:
@@ -39,14 +39,14 @@ class LinkedList:
         return False
 
     def find(self, value: Any) -> bool:
-        ## Returns a bool if the item is found or not
+        """Returns a bool if the item is found or not"""
         for v in self:
             if v == value:
                 return True
         return False
 
     def traverse(self) -> list[Any]:
-        ## Return all values from root to end as a Python list
+        """Return all values from root to end as a Python list"""
         return list(self)
 
     def __iter__(self) -> Iterator[Any]:

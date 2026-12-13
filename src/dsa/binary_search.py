@@ -4,7 +4,7 @@ from typing import Any, Sequence
 
 
 def binary_search(items: Sequence[Any], target: Any) -> int:
-    ## Return the index of target in the sorted sequence, or -1 if absent
+    """Return the index of target in the sorted sequence, or -1 if absent"""
     low = 0
     high = len(items) - 1
     

@@ -167,7 +167,7 @@ class MainWindow(QMainWindow):
             file_menu.addAction("Export inventory (CSV)...", self.on_export_inventory)
             file_menu.addAction("Export borrowing history (CSV)...", self.on_export_history)
         file_menu.addAction("Change my password...", lambda: ChangePasswordDialog(
-            self.auth, self.user["username"], self).exec())
+                self.auth, self.user["username"], self).exec())
         file_menu.addAction("Log out", self.on_logout)
         file_menu.addAction("Exit", self.close)
 
