@@ -17,6 +17,6 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="EngInventory",
-    console=True,          # set to False after you confirm it works
+    console=False,          # set to False after you confirm it works
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="EngInventory")
